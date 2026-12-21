@@ -31,19 +31,26 @@ jobs:
           gradle-version: '8.9'
 
       - name: Decode release keystore (if configured)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.jks
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/release.jks
+          fi
 
       - name: Build Debug APK (for direct phone testing)
         run: gradle assembleDebug --no-daemon
 
       - name: Build Release APK & Play Store AAB
         env:
-          SIGNING_STORE_FILE: ${{ secrets.KEYSTORE_BASE64 != '' && 'release.jks' || '' }}
           SIGNING_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease bundleRelease --no-daemon
+        run: |
+          if [ -f app/release.jks ]; then
+            export SIGNING_STORE_FILE=release.jks
+          fi
+          gradle assembleRelease bundleRelease --no-daemon
 
       - name: Print artifact sizes
         run: ls -lh app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab
