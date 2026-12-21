@@ -1,0 +1,2 @@
+"""Smart Screenshot Renamer package."""
+

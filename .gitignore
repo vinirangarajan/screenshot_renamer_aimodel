@@ -1,0 +1,25 @@
+# Training data, holdout images, models, and OCR CSVs (contain personal data)
+samples/
+test_holdout/
+*.joblib
+*.csv
+
+# Local app state / logs
+.rename_undo_log.json
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Android build & signing keys
+android_app/.gradle/
+android_app/build/
+android_app/app/build/
+*.jks
+*.keystore
+

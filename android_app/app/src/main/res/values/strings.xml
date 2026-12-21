@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Smart Screenshot Renamer</string>
+    <string name="pick_folder_prompt">Pick your Screenshots or Downloads folder to preview clean names.</string>
+    <string name="btn_pick_folder">Pick Folder</string>
+    <string name="btn_rename">Rename</string>
+    <string name="btn_undo">Undo</string>
+    <string name="no_images_found">No images found in that folder.</string>
+    <string name="scanning_count">Scanning %1$d image(s)...</string>
+    <string name="scan_complete">Scanned %1$d image(s): %2$d ready to rename.</string>
+    <string name="renamed_count">Renamed %1$d file(s).</string>
+    <string name="undone_count">Restored %1$d file(s).</string>
+</resources>
+
