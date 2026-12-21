@@ -1,0 +1,63 @@
+name: Build Android APK & Play Store AAB
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android_app/**'
+      - '.github/workflows/build-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android_app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Decode release keystore (if configured)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.jks
+
+      - name: Build Debug APK (for direct phone testing)
+        run: gradle assembleDebug --no-daemon
+
+      - name: Build Release APK & Play Store AAB
+        env:
+          SIGNING_STORE_FILE: ${{ secrets.KEYSTORE_BASE64 != '' && 'release.jks' || '' }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease bundleRelease --no-daemon
+
+      - name: Print artifact sizes
+        run: ls -lh app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab
+
+      - name: Upload APK (install on phone)
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-renamer-apk
+          path: |
+            android_app/app/build/outputs/apk/debug/*.apk
+            android_app/app/build/outputs/apk/release/*.apk
+
+      - name: Upload AAB (upload to Google Play Store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-renamer-playstore-aab
+          path: android_app/app/build/outputs/bundle/release/*.aab
